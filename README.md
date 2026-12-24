@@ -35,7 +35,7 @@ application.
 
 | | For | Notes |
 |---|---|---|
-| Python 3.14 | `pam_decode.py`, `pam_encode.py` | the version pinned in `Pipfile` |
+| Python 3.15 | `pam_decode.py`, `pam_encode.py` | the version pinned in `Pipfile` |
 | `pipenv` | both Python tools | `pip install pipenv`, then `pipenv sync` |
 | `jq` | the examples and `pam-diff.sh` | |
 | Node.js | `pam-crypt` | only needed for PAMv1 files |
