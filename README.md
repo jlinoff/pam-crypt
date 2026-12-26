@@ -235,7 +235,7 @@ pipenv run ./pam_encode norman.json > norman.txt
 
 ```bash
 # filter
-pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman|alfonse"; "i") | not)) | del(.meta.integrity)' > vault.json
+pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman"; "i") | not)) | del(.meta.integrity)' > vault.json
 
 # encrypt
 pipenv run ./pam_encode vault.json > vault.txt
