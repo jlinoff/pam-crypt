@@ -2,6 +2,9 @@ name: Build and Test pam-crypt
 
 run-name: ${{ github.actor }} is building pam-crypt
 
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -47,12 +50,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: setup-python
-        # Pipfile and Pipfile.lock both require 3.14. The runner image ships an
+        # Pipfile and Pipfile.lock both require 3.15. The runner image ships an
         # older default, so without this pipenv either refuses outright or
-        # builds a venv against the wrong interpreter.
-        uses: actions/setup-python@v5
+        # builds a venv against the wrong interpreter. Keep this in step with
+        # [requires] python_version in the Pipfile.
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: setup-node
         # Already on the image, but pinning it means a runner image update
@@ -83,7 +87,7 @@ jobs:
         # error thirty lines into a target.
         run: |
           missing=""
-          for tool in node npm jq file diff git zip pipenv; do
+          for tool in node npm jq file diff git zip pipenv shellcheck; do
             command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
           done
           if [ -n "$missing" ]; then
