@@ -225,7 +225,7 @@ This is a simple way to break a vault up.
 
 ```bash
 # filter
-pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman"; "i")))' > norman.json
+pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman"; "i"))) | del(.meta.integrity)' > norman.json
 
 # encrypt
 pipenv run ./pam_encode norman.json > norman.txt
@@ -235,7 +235,7 @@ pipenv run ./pam_encode norman.json > norman.txt
 
 ```bash
 # filter
-pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman|alfonse"; "i") | not))' > vault.json
+pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman|alfonse"; "i") | not)) | del(.meta.integrity)' > vault.json
 
 # encrypt
 pipenv run ./pam_encode vault.json > vault.txt
