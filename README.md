@@ -221,6 +221,15 @@ Put it under `/tmp`, never in the directory holding the vault, and remove it imm
 > For that reason, simply using `rm` is reasonable here; neither approach
 > guarantees physical erasure on modern storage.
 
+
+### Remove all inactive records from a vault
+
+```bash
+pipenv run ./pam_decode.py vault.txt \
+  | jq '.records |= map(select(.active == true)) | del(.meta.integrity)' \
+  | pipenv run ./pam_encode.py /dev/stdin > norman.txt
+```
+
 ### Create a new vault with only records that have norman in the title
 
 This is a simple way to break a vault up.
@@ -242,8 +251,11 @@ to give it a fresh digest.
 ```bash
 pipenv run ./pam_decode.py vault.txt \
   | jq '.records |= map(select(.title | test("norman"; "i"))) | del(.meta.integrity)' \
-  | pipenv run ./pam_encode.py /dev/stdin > norman.txt
+  | pipenv run ./pam_encode.py /dev/stdin > active.txt
+mv active.txt vault.txt
 ```
+
+Don't do the `mv` until active.txt has been verified.
 
 #### Filter out the norman records from the original vault
 
