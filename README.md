@@ -217,6 +217,30 @@ Put it under `/tmp`, never in the directory holding the vault, and remove it imm
 > For that reason, simply using `rm` is reasonable here; neither approach
 > guarantees physical erasure on modern storage.
 
+### Create a new vault with only records that have norman in the title
+
+This is a simple way to break a vault up.
+
+#### Create the norman.txt vault from the "norman: records"
+
+```bash
+# filter
+pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman"; "i")))' > norman.json
+
+# encrypt
+pipenv run ./pam_encode norman.json > norman.txt
+```
+
+#### Filter out the norman records from the original vault
+
+```bash
+# filter
+pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman|alfonse"; "i") | not))' > vault.json
+
+# encrypt
+pipenv run ./pam_encode vault.json > vault.txt
+```
+
 ### Simple Merge
 
 Merge a single record named `"Instagram"` from one vault named `pam-vault-1.txt`
