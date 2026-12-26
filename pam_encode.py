@@ -46,11 +46,11 @@ def get_password() -> str:
             raise PamEncodeError(f"{PASSWORD_ENV} is empty")
         return password
 
-    password = getpass.getpass("Password: ")
+    password = getpass.getpass("Encode Password: ")
     if not password:
         raise PamEncodeError("empty password")
 
-    confirmation = getpass.getpass("Confirm password: ")
+    confirmation = getpass.getpass("Confirm Encode Password: ")
     if password != confirmation:
         raise PamEncodeError("passwords do not match")
 

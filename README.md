@@ -92,8 +92,12 @@ variable, and prompt on the terminal if it is not set.
 
 ```bash
 pipenv run ./pam_decode.py vault.txt
-Password:
+Decode Password:
 ```
+
+The prompts say which password they want: `Decode Password:` for the vault
+being read, and `Encode Password:` then `Confirm Encode Password:` for the
+vault being written. That matters in a pipeline that does both.
 
 `PAM_PASSWORD` exists for scripts, but writing it inline —
 `PAM_PASSWORD='hunter2' ./pam_decode.py …` — puts your master password in
@@ -123,7 +127,7 @@ The repository includes `example.txt`, an encrypted vault whose password is
 
 ```bash
 pipenv run ./pam_decode.py example.txt | jq .
-Password:
+Decode Password:
 ```
 
 Piping to `jq` rather than redirecting to a file avoids creating a persistent plaintext
@@ -221,25 +225,39 @@ Put it under `/tmp`, never in the directory holding the vault, and remove it imm
 
 This is a simple way to break a vault up.
 
-#### Create the norman.txt vault from the "norman: records"
+Each step is one pipeline: decrypt, filter with `jq`, encrypt. The plaintext
+exists only in the pipe and is never written to disk. `pam_encode.py` reads
+all of its input before it prompts, so the prompts come one after the other:
+`Decode Password:` for `vault.txt`, then `Encode Password:` and
+`Confirm Encode Password:` for the new file, which can have a different
+password.
+
+`del(.meta.integrity)` removes the integrity digest PAM wrote for the
+original records; it no longer matches the filtered ones, and PAM refuses a
+file whose digest does not match. Open each new file in PAM and save it once
+to give it a fresh digest.
+
+#### Create the norman.txt vault from the "norman" records
 
 ```bash
-# filter
-pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman"; "i"))) | del(.meta.integrity)' > norman.json
-
-# encrypt
-pipenv run ./pam_encode norman.json > norman.txt
+pipenv run ./pam_decode.py vault.txt \
+  | jq '.records |= map(select(.title | test("norman"; "i"))) | del(.meta.integrity)' \
+  | pipenv run ./pam_encode.py /dev/stdin > norman.txt
 ```
 
 #### Filter out the norman records from the original vault
 
-```bash
-# filter
-pipenv run ./pam_decode.py vault.txt | jq '.records |= map(select(.title | test("norman"; "i") | not)) | del(.meta.integrity)' > vault.json
+Write the result to a new file and keep `vault.txt` until both new files
+have been checked in PAM.
 
-# encrypt
-pipenv run ./pam_encode vault.json > vault.txt
+```bash
+pipenv run ./pam_decode.py vault.txt \
+  | jq '.records |= map(select(.title | test("norman"; "i") | not)) | del(.meta.integrity)' \
+  | pipenv run ./pam_encode.py /dev/stdin > vault-without-norman.txt
 ```
+
+If a step fails, for example because of a wrong password, the output file is
+still created, empty, by the shell. Delete it and run the pipeline again.
 
 ### Simple Merge
 

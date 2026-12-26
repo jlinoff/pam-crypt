@@ -47,7 +47,7 @@ def get_password() -> str:
             raise PamDecodeError(f"{PASSWORD_ENV} is empty")
         return password
 
-    password = getpass.getpass("Password: ")
+    password = getpass.getpass("Decode Password: ")
     if not password:
         raise PamDecodeError("empty password")
 
